@@ -238,11 +238,15 @@ function render(){
   if(demo){for(const id of["stamp","stamp2"]){const s=document.createElement("span");s.className="demo";s.textContent="Sample snow";$(id).replaceChildren(s," Live snow and drive times only load once this page is online.")}}
   store.set("p2.last",{home,snow,drive,t:Date.now(),demo});
 }
+let rt=0;
 async function refresh(){
+  const tok=++rt;
   if(!snow){try{snow=await getSnow();demo=false}catch(e){snow=demoSnow();demo=true}}
-  drive={};driveReal=false;
-  if(!demo){try{drive=await getDrive()}catch(e){drive={}}}
-  render();
+  driveReal=false;
+  let d={};
+  if(!demo){try{d=await getDrive()}catch(e){d={}}}
+  if(tok!==rt)return; // a newer start point won
+  drive=d;render();
 }
 function useHere(h){home=h;showNow();refresh()}
 function showNow(){$("nowFrom").textContent="Right now the page starts from "+(home&&home.exact?"your current location":(home||base).name)+"."+(useGps?"":" Location is off.")}
@@ -261,9 +265,11 @@ $("f").addEventListener("submit",async e=>{
   $("dmsg").textContent="Finding "+q+"…";let hit=null;
   if(!demo){try{const j=await api("geo","name="+encodeURIComponent(q.split(",")[0])+"&count=5&language=en&format=json");const st=(q.split(",")[1]||"").trim().toLowerCase();const rs=j.results||[];const g=rs.find(r=>st&&((r.admin1||"").toLowerCase().startsWith(st)||(r.admin1_code||"").toLowerCase()===st))||rs[0];if(g)hit={name:g.name+(g.admin1?", "+g.admin1:""),lat:g.latitude,lon:g.longitude}}catch(err){}}
   if(!hit){const c=CITIES.find(c=>c[0].toLowerCase().startsWith(q.toLowerCase()));if(c)hit={name:c[0],lat:c[1],lon:c[2]}}
-  if(!hit){$("dmsg").textContent="Couldn't find "+q+". Try a bigger town nearby.";return}
-  base=hit;store.set("p2.home",base);$("town").value=base.name;$("dmsg").textContent="Saved "+base.name+".";
-  if(!(home&&home.exact))useBase();else showNow();
+  if(!hit){$("dmsg").textContent=demo?"This preview can't look up towns, so it only knows a few, like Springfield, Boston or Denver. The live page finds any town.":"Couldn't find "+q+". Try a bigger town nearby.";return}
+  base=hit;store.set("p2.home",base);$("town").value=base.name;
+  useGps=false;store.set("p2.gps",false);$("useGps").checked=false;
+  $("dmsg").textContent="Saved. Starting from "+base.name+" now. Tick the box below to go back to your location.";
+  useBase();
   setTimeout(()=>{location.hash=""},700);
 });
 // views
