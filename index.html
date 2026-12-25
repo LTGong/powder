@@ -106,6 +106,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <script>
 {
 // ---- settings Liam may want to change ----
+const VERSION="4 (Dec 25)";
 const POWDER_CM=15;               // "fresh powder" = 6 in over the last 3 days and today
 const DEFAULT_HOME={name:"Springfield, MA",lat:42.1015,lon:-72.5898};
 const DRIVE_CANDIDATES=24;        // how many nearby snowy ski areas get a real drive time
@@ -249,10 +250,10 @@ async function refresh(){
   drive=d;render();
 }
 function useHere(h){home=h;showNow();refresh()}
-function showNow(){$("nowFrom").textContent="Right now the page starts from "+(home&&home.exact?"your current location":(home||base).name)+"."+(useGps?"":" Location is off.")}
+function showNow(){$("nowFrom").textContent="Right now the page starts from "+(home&&home.exact?"your current location":(home||base).name)+"."+(useGps?"":" Location is off.")+" Page version "+VERSION+"."}
 function locate(fallback){
   if(!useGps||!navigator.geolocation){fallback();return}
-  navigator.geolocation.getCurrentPosition(p=>useHere({name:"Your location",lat:p.coords.latitude,lon:p.coords.longitude,exact:true}),fallback,{timeout:9000,maximumAge:3e5});
+  navigator.geolocation.getCurrentPosition(p=>{if(!useGps)return; /* a late answer must not undo a home base saved meanwhile */ useHere({name:"Your location",lat:p.coords.latitude,lon:p.coords.longitude,exact:true})},()=>{if(useGps)fallback()},{timeout:9000,maximumAge:3e5});
 }
 const useBase=()=>useHere(base);
 // start view
