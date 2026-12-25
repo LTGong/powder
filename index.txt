@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6fe0">
+<title>Minutes from fresh powder</title>
+<meta name="claude:search" content="A one-screen phone page that says, in huge type, how many minutes of driving stand between you and the nearest ski area with fresh snow, with the resort's name at the bottom and a directions link. A second view ranks how far you'd go for deeper snow. Full-bleed alpine blue with big white poster numbers, like a ski-town billboard crossed with a snow report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#1f6fe0;--bg2:#1a5cc0;--ink:#fff;--soft:rgba(255,255,255,.78);--line:rgba(255,255,255,.28);--accent:#ff3b30;--card:rgba(255,255,255,.12)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d2347;--bg2:#0a1b38;--card:rgba(255,255,255,.08)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d2347;--bg2:#0a1b38;--card:rgba(255,255,255,.08)}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+.big,.n{font-family:"Archivo Black",Impact,"Arial Black",sans-serif;font-weight:400;line-height:.95}
+.screen{min-height:100svh;display:flex;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));max-width:760px;margin:0 auto;position:relative;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--soft);position:relative;z-index:1}
+.top button,.link{font:inherit;color:var(--ink);background:none;border:0;padding:10px 0;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.mid{flex:1;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:1;padding:18px 0}
+.you{font-size:clamp(26px,7vw,44px);font-weight:700;margin:0}
+.big{font-size:clamp(96px,30vw,230px);letter-spacing:-.02em;margin:4px 0 6px;overflow-wrap:anywhere}
+.big.long{font-size:clamp(72px,21vw,170px)}
+.from{font-size:clamp(26px,7vw,44px);font-weight:700;margin:0;line-height:1.1}
+.how{color:var(--soft);font-size:15px;margin:10px 0 0;min-height:1.5em}
+.bottom{position:relative;z-index:1;border-top:3px solid var(--ink);padding-top:12px}
+.spot{font-size:clamp(22px,6vw,32px);font-weight:700;line-height:1.15;margin:0}
+.where{font-size:17px;color:var(--soft);margin:2px 0 8px}
+.row2{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;font-size:15px}
+.dir{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.tiny{font-size:13px;color:var(--soft);margin:8px 0 0}
+.demo{background:var(--accent);color:#fff;font-weight:700;border-radius:6px;padding:1px 7px}
+svg.peaks{position:absolute;left:0;right:0;bottom:0;width:100%;height:46%;z-index:0;opacity:.55;pointer-events:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.deep h1{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;font-size:clamp(34px,9vw,56px);line-height:1;margin:6px 0 4px}
+.deep .sub{color:var(--soft);margin:0 0 14px}
+.rung{display:grid;grid-template-columns:minmax(0,5.2em) minmax(0,1fr);gap:2px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.rung .n{font-size:clamp(34px,10vw,54px)}
+.rung .n small{font-size:.45em}
+.rung b{display:block;font-size:clamp(20px,5.4vw,26px);line-height:1.15}
+.rung span{color:var(--soft);font-size:15px}
+.rung a{font-weight:700}
+.bar{height:8px;border-radius:4px;background:var(--card);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink)}
+.start label{display:block;font-weight:600;margin:14px 0 6px}
+.start input[type=text]{font:inherit;font-size:16px;width:100%;min-height:48px;border:0;border-radius:12px;padding:8px 14px;color:#0b1a2b;background:#fff}
+.start .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.start button{font:inherit;font-weight:700;min-height:44px;border-radius:12px;padding:8px 16px;border:2px solid #fff;background:#fff;color:#1a5cc0;cursor:pointer}
+.start button.ghost{background:transparent;color:#fff}
+.start .chk{display:flex;gap:10px;align-items:center;font-weight:600;margin:18px 0 0;min-height:44px}
+.start .chk input{width:24px;height:24px;accent-color:#fff}
+.start .msg{min-height:1.5em;color:var(--soft);margin:8px 0 0}
+.start .now{border-top:1px solid var(--line);margin-top:18px;padding-top:12px;color:var(--soft)}
+.top.here{justify-content:flex-start;gap:12px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:no-preference){.f{animation:fall 7s linear infinite}@keyframes fall{from{transform:translateY(-40px)}to{transform:translateY(360px)}}}
+</style>
+</head>
+<body>
+<div class="screen" id="v-big">
+  <svg class="peaks" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
+    <polygon points="0,300 0,170 70,90 120,150 200,40 280,140 330,100 400,160 400,300" fill="var(--bg2)"/>
+    <polygon points="200,40 176,72 190,70 204,86 216,70 232,80" fill="#fff" opacity=".9"/>
+    <polygon points="70,90 58,106 72,104 84,110" fill="#fff" opacity=".8"/>
+    <g fill="#fff"><circle class="f" cx="40" cy="10" r="2.5"/><circle class="f" cx="150" cy="30" r="2" style="animation-delay:-2s"/><circle class="f" cx="260" cy="0" r="2.5" style="animation-delay:-4s"/><circle class="f" cx="360" cy="40" r="2" style="animation-delay:-1s"/><circle class="f" cx="320" cy="-10" r="2" style="animation-delay:-5s"/></g>
+  </svg>
+  <div class="top here"><span id="fromLbl">Finding you…</span><a class="link" href="#start">Change</a></div>
+  <div class="mid">
+    <p class="you" id="you">You are</p>
+    <div class="big" id="min" aria-live="polite">…</div>
+    <p class="from" id="unit">minutes from fresh powder</p>
+    <p class="how" id="how"></p>
+  </div>
+  <div class="bottom">
+    <p class="spot" id="spot">&nbsp;</p>
+    <p class="where" id="where">&nbsp;</p>
+    <div class="row2"><span id="depth"></span><a class="dir" id="dir" href="#" target="_blank" rel="noopener">Directions ›</a><a class="link" href="#deep">How far for deeper snow ›</a></div>
+    <p class="tiny" id="stamp"></p>
+  </div>
+</div>
+
+<div class="screen deep" id="v-deep" hidden>
+  <div class="top"><a class="link" href="#">‹ Back</a><a class="link" href="#start">Change start</a></div>
+  <h1>How far for how deep</h1>
+  <p class="sub" id="deepSub">Each step down is deeper snow that's worth a longer trip.</p>
+  <div id="rungs"></div>
+  <p class="tiny" id="stamp2"></p>
+</div>
+
+<div class="screen deep start" id="v-start" hidden>
+  <div class="top"><a class="link" href="#">‹ Back</a></div>
+  <h1>Where you start</h1>
+  <p class="sub">Your home base is used whenever your location is off, or always if you untick the box below.</p>
+  <form id="f">
+    <label for="town">Home base (town or city)</label>
+    <input type="text" id="town" name="town" autocomplete="off" placeholder="Springfield, MA">
+    <div class="btns"><button type="submit">Save home base</button><button type="button" class="ghost" id="gps">Use my location now</button></div>
+    <p class="msg" id="dmsg" aria-live="polite"></p>
+  </form>
+  <label class="chk"><input type="checkbox" id="useGps" checked> Use my location when it's available</label>
+  <p class="now" id="nowFrom"></p>
+</div>
+
+<script>
+{
+// ---- settings Liam may want to change ----
+const POWDER_CM=15;               // "fresh powder" = 6 in over the last 3 days and today
+const DEFAULT_HOME={name:"Springfield, MA",lat:42.1015,lon:-72.5898};
+const DRIVE_CANDIDATES=24;        // how many nearby snowy ski areas get a real drive time
+// [name, place, lat, lon, elevation m]
+const R=[
+["Whistler Blackcomb","British Columbia, Canada",50.115,-122.948,1800],["Revelstoke","British Columbia, Canada",50.958,-118.163,1700],["Kicking Horse","British Columbia, Canada",51.297,-117.048,1900],["Fernie","British Columbia, Canada",49.462,-115.087,1600],["Red Mountain","British Columbia, Canada",49.103,-117.82,1600],["Whitewater","British Columbia, Canada",49.445,-117.145,1900],["Big White","British Columbia, Canada",49.721,-118.929,1900],["Sun Peaks","British Columbia, Canada",50.884,-119.882,1800],
+["Lake Louise","Alberta, Canada",51.441,-116.162,2200],["Sunshine Village","Alberta, Canada",51.078,-115.782,2300],["Marmot Basin","Alberta, Canada",52.8,-118.083,2000],
+["Mt. Baker","Washington, USA",48.857,-121.665,1400],["Stevens Pass","Washington, USA",47.745,-121.089,1500],["Crystal Mountain","Washington, USA",46.935,-121.475,1800],["Mt. Hood Meadows","Oregon, USA",45.331,-121.665,1900],["Mt. Bachelor","Oregon, USA",43.979,-121.688,2300],
+["Schweitzer","Idaho, USA",48.368,-116.622,1600],["Sun Valley","Idaho, USA",43.67,-114.37,2300],["Big Sky","Montana, USA",45.284,-111.401,2500],["Whitefish","Montana, USA",48.484,-114.355,1900],["Bridger Bowl","Montana, USA",45.817,-110.897,2200],
+["Jackson Hole","Wyoming, USA",43.587,-110.828,2700],["Grand Targhee","Wyoming, USA",43.79,-110.958,2600],["Alta","Utah, USA",40.588,-111.638,2900],["Snowbird","Utah, USA",40.581,-111.657,2900],["Brighton","Utah, USA",40.598,-111.583,2700],["Park City","Utah, USA",40.651,-111.508,2600],["Powder Mountain","Utah, USA",41.38,-111.78,2500],["Snowbasin","Utah, USA",41.216,-111.857,2400],
+["Vail","Colorado, USA",39.606,-106.355,3100],["Breckenridge","Colorado, USA",39.48,-106.067,3300],["Aspen Snowmass","Colorado, USA",39.209,-106.949,3000],["Steamboat","Colorado, USA",40.457,-106.804,2800],["Telluride","Colorado, USA",37.937,-107.812,3200],["Winter Park","Colorado, USA",39.887,-105.763,3100],["Wolf Creek","Colorado, USA",37.474,-106.793,3300],["Crested Butte","Colorado, USA",38.899,-106.965,3100],["Arapahoe Basin","Colorado, USA",39.642,-105.871,3600],
+["Taos","New Mexico, USA",36.596,-105.454,3200],["Arizona Snowbowl","Arizona, USA",35.33,-111.71,3000],["Mammoth","California, USA",37.651,-119.027,2900],["Palisades Tahoe","California, USA",39.197,-120.235,2400],["Kirkwood","California, USA",38.685,-120.065,2600],["Heavenly","California, USA",38.935,-119.94,2700],["Alyeska","Alaska, USA",60.97,-149.098,600],
+["Terry Peak","South Dakota, USA",44.33,-103.83,2000],["Lutsen Mountains","Minnesota, USA",47.663,-90.715,400],["Mt. Bohemia","Michigan, USA",47.39,-88.01,400],["Boyne Mountain","Michigan, USA",45.164,-84.93,300],
+["Killington","Vermont, USA",43.626,-72.797,1000],["Stowe","Vermont, USA",44.53,-72.781,1000],["Jay Peak","Vermont, USA",44.927,-72.505,1000],["Sugarbush","Vermont, USA",44.136,-72.894,1000],["Sugarloaf","Maine, USA",45.054,-70.309,1000],["Sunday River","Maine, USA",44.473,-70.857,800],["Wildcat","New Hampshire, USA",44.264,-71.239,1000],["Loon","New Hampshire, USA",44.036,-71.621,800],["Whiteface","New York, USA",44.366,-73.903,1100],["Snowshoe","West Virginia, USA",38.41,-79.994,1400],
+["Mont Tremblant","Quebec, Canada",46.21,-74.585,700],["Le Massif","Quebec, Canada",47.28,-70.57,600],["Mont-Sainte-Anne","Quebec, Canada",47.075,-70.905,600],
+["Valle Nevado","Chile",-33.357,-70.249,3000],["Portillo","Chile",-32.835,-70.13,2900],["La Parva","Chile",-33.33,-70.29,2900],["Nevados de Chillán","Chile",-36.905,-71.41,2000],["Corralco","Chile",-38.38,-71.55,1800],
+["Cerro Catedral","Argentina",-41.17,-71.44,1700],["Chapelco","Argentina",-40.16,-71.25,1700],["Las Leñas","Argentina",-35.15,-70.08,2800],["Cerro Castor","Argentina",-54.72,-68.0,600],
+["Chamonix","France",45.924,6.87,2200],["Val d'Isère","France",45.448,6.98,2400],["Tignes","France",45.47,6.905,2500],["Val Thorens","France",45.298,6.58,2600],["Courchevel","France",45.415,6.634,2000],["Les Arcs","France",45.572,6.807,2200],["La Grave","France",45.045,6.306,2500],["Alpe d'Huez","France",45.093,6.07,2200],["Serre Chevalier","France",44.94,6.56,2200],["Avoriaz","France",46.19,6.77,1900],
+["Zermatt","Switzerland",46.0,7.75,2800],["Verbier","Switzerland",46.096,7.228,2300],["St. Moritz","Switzerland",46.498,9.84,2400],["Laax","Switzerland",46.8,9.26,2200],["Engelberg","Switzerland",46.82,8.4,2200],["Andermatt","Switzerland",46.635,8.594,2300],["Davos","Switzerland",46.8,9.84,2200],
+["St. Anton","Austria",47.13,10.27,2100],["Lech Zürs","Austria",47.21,10.14,2000],["Ischgl","Austria",47.01,10.29,2300],["Obertauern","Austria",47.25,13.56,1900],["Kitzbühel","Austria",47.45,12.39,1500],["Sölden","Austria",46.97,11.0,2500],["Mayrhofen","Austria",47.16,11.86,1800],["Hintertux","Austria",47.1,11.68,2600],["Saalbach","Austria",47.39,12.64,1700],
+["Cortina d'Ampezzo","Italy",46.54,12.14,2000],["Val Gardena","Italy",46.56,11.76,2000],["Livigno","Italy",46.54,10.14,2300],["Cervinia","Italy",45.93,7.63,2800],["Courmayeur","Italy",45.79,6.97,2000],["Sestriere","Italy",44.96,6.88,2300],["Madonna di Campiglio","Italy",46.23,10.83,1900],
+["Garmisch","Germany",47.42,10.98,1800],["Baqueira-Beret","Spain",42.7,0.94,2000],["Sierra Nevada","Spain",37.09,-3.4,2600],["Grandvalira","Andorra",42.57,1.67,2300],["Glencoe","Scotland, UK",56.63,-4.83,700],
+["Åre","Sweden",63.4,13.08,900],["Hemsedal","Norway",60.86,8.56,1000],["Myrkdalen","Norway",60.85,6.47,900],["Levi","Finland",67.8,24.81,400],["Jasná","Slovakia",48.97,19.58,1500],["Kasprowy Wierch","Poland",49.23,19.98,1700],["Bansko","Bulgaria",41.81,23.48,2000],["Gudauri","Georgia",42.48,44.48,2600],
+["Gulmarg","India",34.05,74.38,3000],["Shymbulak","Kazakhstan",43.13,77.08,2500],["Dizin","Iran",36.06,51.41,3000],
+["Niseko","Hokkaido, Japan",42.86,140.69,900],["Rusutsu","Hokkaido, Japan",42.75,140.55,700],["Kiroro","Hokkaido, Japan",43.08,140.98,900],["Furano","Hokkaido, Japan",43.33,142.38,800],["Hakuba","Nagano, Japan",36.7,137.83,1300],["Nozawa Onsen","Nagano, Japan",36.92,138.45,1200],["Myoko Kogen","Niigata, Japan",36.88,138.18,1100],["Shiga Kogen","Nagano, Japan",36.7,138.52,1900],["Zao","Yamagata, Japan",38.16,140.42,1300],["Appi Kogen","Iwate, Japan",40.0,140.97,1000],
+["Yongpyong","South Korea",37.64,128.68,1000],["Thaiwoo","Chongli, China",40.96,115.45,1900],["Yabuli","China",44.75,128.43,900],
+["Thredbo","Australia",-36.505,148.306,1700],["Perisher","Australia",-36.4,148.41,1800],["Mt. Buller","Australia",-37.145,146.44,1600],["Falls Creek","Australia",-36.86,147.28,1600],
+["Mt. Hutt","New Zealand",-43.47,171.53,1900],["The Remarkables","New Zealand",-45.05,168.81,1800],["Coronet Peak","New Zealand",-44.92,168.74,1400],["Cardrona","New Zealand",-44.87,168.95,1700],["Treble Cone","New Zealand",-44.63,168.9,1700],["Whakapapa","New Zealand",-39.23,175.55,1900],
+["Afriski","Lesotho",-28.82,28.71,3100],["Oukaïmeden","Morocco",31.21,-7.86,2900],
+["Wachusett","Massachusetts, USA",42.503,-71.887,550],["Jiminy Peak","Massachusetts, USA",42.556,-73.292,700],["Mount Snow","Vermont, USA",42.96,-72.92,900],["Stratton","Vermont, USA",43.113,-72.908,1000],["Okemo","Vermont, USA",43.401,-72.717,900],["Mad River Glen","Vermont, USA",44.202,-72.918,900],["Bretton Woods","New Hampshire, USA",44.258,-71.441,800],["Cannon","New Hampshire, USA",44.156,-71.698,900],["Saddleback","Maine, USA",44.937,-70.506,1000],["Gore Mountain","New York, USA",43.673,-74.006,900],["Hunter Mountain","New York, USA",42.178,-74.23,900],["Belleayre","New York, USA",42.134,-74.505,900],["Holiday Valley","New York, USA",42.264,-78.671,600],["Blue Mountain","Pennsylvania, USA",40.81,-75.52,300],["Seven Springs","Pennsylvania, USA",40.023,-79.297,850],["Mount Snoqualmie","Washington, USA",47.424,-121.414,1000],["Mission Ridge","Washington, USA",47.292,-120.4,1700],["Timberline","Oregon, USA",45.331,-121.711,1900],["Brundage","Idaho, USA",45.005,-116.155,2000],["Tamarack","Idaho, USA",44.67,-116.123,1900],["Solitude","Utah, USA",40.62,-111.592,2700],["Copper Mountain","Colorado, USA",39.502,-106.151,3300],["Keystone","Colorado, USA",39.605,-105.954,3200],["Loveland","Colorado, USA",39.68,-105.898,3500],["Monarch","Colorado, USA",38.512,-106.332,3400],["Purgatory","Colorado, USA",37.63,-107.814,2900],["Silverton","Colorado, USA",37.884,-107.666,3400],["Sugar Bowl","California, USA",39.304,-120.334,2300],["Mt. Rose","Nevada, USA",39.315,-119.885,2700],["Bear Valley","California, USA",38.469,-120.042,2300],["Big Bear","California, USA",34.236,-116.889,2300],["Ski Apache","New Mexico, USA",33.398,-105.788,3200],["Lookout Pass","Idaho, USA",47.456,-115.698,1600],["Mt. Washington","British Columbia, Canada",49.742,-125.288,1400],["Castle Mountain","Alberta, Canada",49.318,-114.413,1900],["Mont Sutton","Quebec, Canada",45.105,-72.561,700],["Blue Mountain","Ontario, Canada",44.501,-80.316,350],["Spirit Mountain","Minnesota, USA",46.718,-92.217,300],["Granite Peak","Wisconsin, USA",44.932,-89.682,400],["Mt. Ashland","Oregon, USA",42.081,-122.715,2000]
+];
+const CITIES=[["Springfield, MA",42.1015,-72.5898],["Northampton, MA",42.325,-72.641],["Amherst, MA",42.373,-72.52],["Worcester, MA",42.263,-71.802],["Hartford, CT",41.764,-72.685],["Pittsfield, MA",42.45,-73.245],["Boston, MA",42.36,-71.06],["North Conway, NH",44.05,-71.13],["Burlington, VT",44.48,-73.21],["Portland, ME",43.66,-70.26],["New York, NY",40.71,-74.01],["Denver, CO",39.74,-104.99],["Salt Lake City, UT",40.76,-111.89],["Seattle, WA",47.61,-122.33],["Los Angeles, CA",34.05,-118.24],["San Francisco, CA",37.77,-122.42],["Minneapolis, MN",44.98,-93.27],["Anchorage, AK",61.22,-149.9],["Lisbon, Portugal",38.72,-9.14],["Santiago, Chile",-33.45,-70.67]];
+
+const $=id=>document.getElementById(id);
+const gas=!!(window.google&&google.script&&google.script.run);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const HOSTS={snow:"https://api.open-meteo.com/v1/forecast?",geo:"https://geocoding-api.open-meteo.com/v1/search?",route:"https://router.project-osrm.org/table/v1/driving/"};
+function api(kind,qs){
+  if(gas)return new Promise((ok,no)=>google.script.run.withSuccessHandler(t=>ok(JSON.parse(t))).withFailureHandler(no).om(kind,qs));
+  const ac=new AbortController();setTimeout(()=>ac.abort(),15000);
+  return fetch(HOSTS[kind]+qs,{signal:ac.signal}).then(r=>r.ok?r.json():Promise.reject(new Error("HTTP "+r.status)));
+}
+
+let base=store.get("p2.home")||DEFAULT_HOME,useGps=store.get("p2.gps")!==false,home=null, snow=null, demo=false, when=null, drive={}, driveReal=false;
+
+async function liveSnow(){
+  const out=[];
+  for(let i=0;i<R.length;i+=45){
+    const c=R.slice(i,i+45);
+    const qs="latitude="+c.map(r=>r[2]).join(",")+"&longitude="+c.map(r=>r[3]).join(",")+"&elevation="+c.map(r=>r[4]).join(",")+"&daily=snowfall_sum&past_days=3&forecast_days=1&timezone=GMT";
+    let j=await api("snow",qs);if(!Array.isArray(j))j=[j];
+    j.forEach(x=>out.push(((x.daily&&x.daily.snowfall_sum)||[]).reduce((a,b)=>a+(+b||0),0)));
+  }
+  if(out.length!==R.length)throw new Error("short");
+  return out;
+}
+function demoSnow(){return R.map((r,i)=>{const x=Math.abs(Math.sin(i*12.9898+r[2]*78.233))*43758.5453%1;return x>0.78?Math.round(15+(x-0.78)*260):Math.round(x*16)})}
+async function getSnow(){
+  const c=store.get("p2.snow");
+  if(c&&c.cm.length===R.length&&Date.now()-c.t<18e5){when=new Date(c.t);return c.cm}
+  const cm=await liveSnow();when=new Date();store.set("p2.snow",{t:+when,cm});return cm;
+}
+const miles=(a,b,c,d)=>{const k=Math.PI/180,x=Math.sin((c-a)*k/2)**2+Math.cos(a*k)*Math.cos(c*k)*Math.sin((d-b)*k/2)**2;return 3958.8*2*Math.asin(Math.sqrt(x))};
+const flyMin=mi=>(3+mi/480+(mi>1800?2.5:0)+1.5)*60;   // airport, air, layover, drive to lift
+const guessDrive=mi=>mi*1.3/55*60;
+// real drive times for the nearest snowy places, one request
+async function getDrive(){
+  const key="p2.drive."+home.lat.toFixed(2)+","+home.lon.toFixed(2);
+  const c=store.get(key);
+  if(c&&Date.now()-c.t<18e5&&c.n===R.length){driveReal=true;return c.d}
+  const near=R.map((r,i)=>({i,mi:miles(home.lat,home.lon,r[2],r[3]),cm:snow[i]})).filter(x=>x.cm>=2.5&&x.mi<1500).sort((a,b)=>a.mi-b.mi).slice(0,DRIVE_CANDIDATES);
+  if(!near.length)return{};
+  const coords=[home.lon.toFixed(5)+","+home.lat.toFixed(5)].concat(near.map(x=>R[x.i][3]+","+R[x.i][2])).join(";");
+  const j=await api("route",coords+"?sources=0&annotations=duration");
+  const d={};(j.durations&&j.durations[0]||[]).slice(1).forEach((s,k)=>{if(s!=null)d[near[k].i]=s/60});
+  store.set(key,{t:Date.now(),n:R.length,d});driveReal=true;return d;
+}
+function timeTo(i){
+  const r=R[i],mi=miles(home.lat,home.lon,r[2],r[3]);
+  const dr=drive[i]!=null?drive[i]:(mi<350?guessDrive(mi):Infinity);
+  const fl=mi>250?flyMin(mi):Infinity;
+  return dr<=fl?{min:dr,mode:"drive",mi,est:drive[i]==null}:{min:fl,mode:"fly",mi,est:true};
+}
+const fm=n=>Math.round(n).toLocaleString("en-US");
+const inch=cm=>Math.max(1,Math.round(cm/2.54));
+const dirUrl=r=>"https://www.google.com/maps/dir/?api=1&destination="+r[2]+","+r[3];
+function quip(r,t){
+  if(/Chile/.test(r[1]))return"Of course it's Chile.";
+  if(t.mode==="fly")return r[2]<0?"By plane, door to lift. Yes, it's summer there. It snowed anyway.":"By plane, door to lift, give or take.";
+  if(t.min<45)return"Why are you still reading this?";
+  if(t.min<240)return"Drive time from "+(home.exact?"right here":home.name)+(t.est?", roughly.":".");
+  return"That's a long drive. Bring snacks.";
+}
+function stampText(){return demo?"":"Snow checked "+when.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})+(driveReal?" · drive times from OpenStreetMap":" · drive times estimated")}
+function render(){
+  if(!snow||!home)return;
+  const all=R.map((r,i)=>Object.assign({i,r,cm:snow[i]},timeTo(i)));
+  const fresh=all.filter(x=>x.cm>=POWDER_CM).sort((a,b)=>a.min-b.min);
+  const best=fresh[0];
+  $("fromLbl").textContent="From "+(home.exact?"where you are":home.name);
+  if(best){
+    $("you").textContent="You are";
+    $("min").textContent=fm(best.min);
+    $("min").className="big"+(fm(best.min).length>5?" long":"");
+    $("unit").textContent=Math.round(best.min)===1?"minute from fresh powder":"minutes from fresh powder";
+    $("how").textContent=quip(best.r,best);
+    $("spot").textContent=best.r[0];
+    $("where").textContent=best.r[1];
+    $("depth").textContent=inch(best.cm)+" in of new snow";
+    $("dir").href=dirUrl(best.r);$("dir").hidden=best.mode==="fly";
+  }else{
+    const top=all.slice().sort((a,b)=>b.cm-a.cm)[0];
+    $("you").textContent="Nowhere on Earth has";
+    $("min").textContent="6\u2033";$("min").className="big";
+    $("unit").textContent="of fresh snow right now";
+    $("how").textContent="Wax your skis. The snowiest spot is below.";
+    $("spot").textContent=top.r[0];$("where").textContent=top.r[1];
+    $("depth").textContent=inch(top.cm)+" in · "+fm(top.min)+" min away";$("dir").href=dirUrl(top.r);$("dir").hidden=top.mode==="fly";
+  }
+  // frontier: deeper snow only if it's worth more time
+  const snowy=all.filter(x=>x.cm>=5&&isFinite(x.min)).sort((a,b)=>a.min-b.min||b.cm-a.cm);
+  const steps=[];let deepest=0;
+  snowy.forEach(x=>{if(x.cm>deepest+2.5){steps.push(x);deepest=x.cm}});
+  const maxcm=Math.max(...steps.map(x=>x.cm),1);
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+  const hm=m=>m<120?fm(m)+" min":(Math.floor(m/60)+" h "+String(Math.round(m%60)).padStart(2,"0")+" min");
+  $("rungs").innerHTML=steps.slice(0,8).map(x=>`<div class="rung"><div class="n">${inch(x.cm)}<small> in</small></div><div><b>${esc(x.r[0])}</b><span>${esc(x.r[1])} · ${hm(x.min)}${x.mode==="fly"?" by plane":" driving"}</span><div class="bar"><i style="width:${Math.round(x.cm/maxcm*100)}%"></i></div></div></div>`).join("")||"<p>No snow worth the trip right now.</p>";
+  $("deepSub").textContent="From "+(home.exact?"where you are":home.name)+". Each step down is deeper snow that takes longer to reach.";
+  const st=stampText();$("stamp").textContent=st;$("stamp2").textContent=st;
+  if(demo){for(const id of["stamp","stamp2"]){const s=document.createElement("span");s.className="demo";s.textContent="Sample snow";$(id).replaceChildren(s," Live snow and drive times only load once this page is online.")}}
+  store.set("p2.last",{home,snow,drive,t:Date.now(),demo});
+}
+async function refresh(){
+  if(!snow){try{snow=await getSnow();demo=false}catch(e){snow=demoSnow();demo=true}}
+  drive={};driveReal=false;
+  if(!demo){try{drive=await getDrive()}catch(e){drive={}}}
+  render();
+}
+function useHere(h){home=h;showNow();refresh()}
+function showNow(){$("nowFrom").textContent="Right now the page starts from "+(home&&home.exact?"your current location":(home||base).name)+"."+(useGps?"":" Location is off.")}
+function locate(fallback){
+  if(!useGps||!navigator.geolocation){fallback();return}
+  navigator.geolocation.getCurrentPosition(p=>useHere({name:"Your location",lat:p.coords.latitude,lon:p.coords.longitude,exact:true}),fallback,{timeout:9000,maximumAge:3e5});
+}
+const useBase=()=>useHere(base);
+// start view
+$("town").value=base.name;$("useGps").checked=useGps;
+$("useGps").addEventListener("change",e=>{useGps=e.target.checked;store.set("p2.gps",useGps);if(useGps)locate(()=>{$("dmsg").textContent="Location isn't available here, so the home base is used."});else useBase();showNow()});
+$("gps").addEventListener("click",()=>{$("dmsg").textContent="Asking for your location…";if(!useGps){useGps=true;store.set("p2.gps",true);$("useGps").checked=true}
+  locate(()=>{$("dmsg").textContent="Location isn't available here. Your home base is used instead."});setTimeout(()=>{if(home&&home.exact){$("dmsg").textContent="Using your location.";location.hash=""}},1200)});
+$("f").addEventListener("submit",async e=>{
+  e.preventDefault();const q=$("town").value.trim();if(!q)return;
+  $("dmsg").textContent="Finding "+q+"…";let hit=null;
+  if(!demo){try{const j=await api("geo","name="+encodeURIComponent(q.split(",")[0])+"&count=5&language=en&format=json");const st=(q.split(",")[1]||"").trim().toLowerCase();const rs=j.results||[];const g=rs.find(r=>st&&((r.admin1||"").toLowerCase().startsWith(st)||(r.admin1_code||"").toLowerCase()===st))||rs[0];if(g)hit={name:g.name+(g.admin1?", "+g.admin1:""),lat:g.latitude,lon:g.longitude}}catch(err){}}
+  if(!hit){const c=CITIES.find(c=>c[0].toLowerCase().startsWith(q.toLowerCase()));if(c)hit={name:c[0],lat:c[1],lon:c[2]}}
+  if(!hit){$("dmsg").textContent="Couldn't find "+q+". Try a bigger town nearby.";return}
+  base=hit;store.set("p2.home",base);$("town").value=base.name;$("dmsg").textContent="Saved "+base.name+".";
+  if(!(home&&home.exact))useBase();else showNow();
+  setTimeout(()=>{location.hash=""},700);
+});
+// views
+function route(){const h=location.hash;$("v-big").hidden=h==="#deep"||h==="#start";$("v-deep").hidden=h!=="#deep";$("v-start").hidden=h!=="#start";if(h==="#start"){showNow();$("dmsg").textContent=""}scrollTo(0,0)}
+addEventListener("hashchange",route);route();
+// start: show the last answer at once, then check again
+const last=store.get("p2.last");
+if(last&&last.snow&&last.snow.length===R.length&&last.home){home=last.home;drive=last.drive||{};snow=last.snow;demo=!!last.demo;when=new Date(last.t);render();snow=null}
+home=home||base;
+locate(useBase);
+setTimeout(()=>{if(!snow)refresh()},9500);
+}
+</script>
+</body>
+</html>
