@@ -264,7 +264,7 @@ async function refresh(){
   drive=d;render();
 }
 function useHere(h){home=h;showNow();refresh()}
-function showNow(){$("nowFrom").textContent="Right now the page starts from "+(home&&home.exact?"your current location":(home||base).name)+"."+(useGps?"":" Location is off.")+" Page version "+VERSION+"."}
+function showNow(){$("nowFrom").textContent="Right now the page starts from "+(home||base).name+". Page version "+VERSION+"."}
 let locFailed=false,lastErr="",locErr="";
 function locate(fallback){
   if(useGps&&!navigator.geolocation){locFailed=true;locErr="this browser has no location support"}
