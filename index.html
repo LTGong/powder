@@ -116,7 +116,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <script>
 {
 // ---- settings Liam may want to change ----
-const VERSION="10 (Dec 25)";
+const VERSION="11 (Dec 25)";
 const POWDER_CM=15;               // "fresh powder" = 6 in over the last 3 days and today
 const DEFAULT_HOME={name:"Springfield, MA",lat:42.1015,lon:-72.5898};
 const DRIVE_CANDIDATES=24;        // how many nearby snowy ski areas get a real drive time
@@ -269,10 +269,11 @@ async function refresh(){
 }
 function useHere(h){home=h;showNow();refresh()}
 function showNow(){$("nowFrom").textContent="Right now the page starts from "+(home&&home.exact?"your current location":(home||base).name)+"."+(useGps?"":" Location is off.")+" Page version "+VERSION+"."}
-let locFailed=false,lastErr="";
+let locFailed=false,lastErr="",locErr="";
 function locate(fallback){
+  if(useGps&&!navigator.geolocation){locFailed=true;locErr="this browser has no location support"}
   if(!useGps||!navigator.geolocation){fallback();return}
-  navigator.geolocation.getCurrentPosition(p=>{if(!useGps)return; /* a late answer must not undo a home base saved meanwhile */ locFailed=false;useHere({name:"Your location",lat:p.coords.latitude,lon:p.coords.longitude,exact:true})},()=>{locFailed=true;if(useGps)fallback()},{timeout:9000,maximumAge:3e5});
+  navigator.geolocation.getCurrentPosition(p=>{if(!useGps)return; /* a late answer must not undo a home base saved meanwhile */ locFailed=false;useHere({name:"Your location",lat:p.coords.latitude,lon:p.coords.longitude,exact:true})},e=>{locFailed=true;locErr=(e&&e.code===1?"permission denied":e&&e.code===2?"position unavailable":e&&e.code===3?"timed out":"unknown")+(e&&e.message?" ("+e.message+")":"");if(useGps)fallback()},{timeout:15000,maximumAge:3e5});
 }
 const useBase=()=>useHere(base);
 // start view
@@ -311,7 +312,7 @@ $("f").addEventListener("submit",async e=>{
 });
 // details to paste back when something looks wrong
 $("dbg").addEventListener("click",()=>{
-  const info={version:VERSION,at:new Date().toString(),useGps,locFailed,demo,home,base,snowCheckedAt:when&&when.toString(),driveReal,shown:$("spot").textContent+" / "+$("where").textContent+" / "+$("min").textContent+" min",lastErr,browser:navigator.userAgent};
+  const info={version:VERSION,at:new Date().toString(),useGps,locFailed,locErr,secure:window.isSecureContext,demo,home,base,snowCheckedAt:when&&when.toString(),driveReal,shown:$("spot").textContent+" / "+$("where").textContent+" / "+$("min").textContent+" min",lastErr,browser:navigator.userAgent};
   const t=JSON.stringify(info,null,1);$("dbgOut").textContent=t;$("dbgOut").hidden=false;
   if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>{$("dbgMsg").textContent="Copied. Paste it to Liam's helper."},()=>{$("dbgMsg").textContent="Select the text below and copy it."});else $("dbgMsg").textContent="Select the text below and copy it.";
 });
