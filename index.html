@@ -52,6 +52,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .start .chk{display:flex;gap:10px;align-items:center;font-weight:600;margin:18px 0 0;min-height:44px}
 .start .chk input{width:24px;height:24px;accent-color:#fff}
 .start .msg{min-height:1.5em;color:var(--soft);margin:8px 0 0}
+.start pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:var(--card);padding:10px;border-radius:10px;user-select:all}
 .start .now{border-top:1px solid var(--line);margin-top:18px;padding-top:12px;color:var(--soft)}
 .top.here{justify-content:flex-start;gap:12px}
 [hidden]{display:none!important}
@@ -78,6 +79,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
     <p class="where" id="where">&nbsp;</p>
     <div class="row2"><span id="depth"></span><a class="dir" id="dir" href="#" target="_blank" rel="noopener">Directions ›</a><a class="link" href="#deep">How far for deeper snow ›</a></div>
     <p class="tiny" id="stamp"></p>
+    <p class="tiny">Version 6</p>
   </div>
 </div>
 
@@ -98,15 +100,19 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
     <input type="text" id="town" name="town" autocomplete="off" placeholder="Springfield, MA">
     <div class="btns"><button type="submit">Save home base</button><button type="button" class="ghost" id="gps">Use my location now</button></div>
     <p class="msg" id="dmsg" aria-live="polite"></p>
+    <div class="btns" id="picks"></div>
   </form>
   <label class="chk"><input type="checkbox" id="useGps" checked> Use my location when it's available</label>
   <p class="now" id="nowFrom"></p>
+  <div class="btns"><button type="button" class="ghost" id="dbg">Copy details for debugging</button></div>
+  <p class="msg" id="dbgMsg"></p>
+  <pre id="dbgOut" hidden></pre>
 </div>
 
 <script>
 {
 // ---- settings Liam may want to change ----
-const VERSION="4 (Dec 25)";
+const VERSION="6 (Dec 25)";
 const POWDER_CM=15;               // "fresh powder" = 6 in over the last 3 days and today
 const DEFAULT_HOME={name:"Springfield, MA",lat:42.1015,lon:-72.5898};
 const DRIVE_CANDIDATES=24;        // how many nearby snowy ski areas get a real drive time
@@ -206,7 +212,7 @@ function render(){
   const all=R.map((r,i)=>Object.assign({i,r,cm:snow[i]},timeTo(i)));
   const fresh=all.filter(x=>x.cm>=POWDER_CM).sort((a,b)=>a.min-b.min);
   const best=fresh[0];
-  $("fromLbl").textContent="From "+(home.exact?"where you are":home.name);
+  $("fromLbl").textContent="From "+(home.exact?"where you are":home.name+(useGps&&locFailed?" (location blocked)":""));
   if(best){
     $("you").textContent="You are";
     $("min").textContent=fm(best.min);
@@ -242,36 +248,60 @@ function render(){
 let rt=0;
 async function refresh(){
   const tok=++rt;
-  if(!snow){try{snow=await getSnow();demo=false}catch(e){snow=demoSnow();demo=true}}
+  if(!snow){try{snow=await getSnow();demo=false}catch(e){lastErr="snow: "+e.message;snow=demoSnow();demo=true}}
   driveReal=false;
   let d={};
-  if(!demo){try{d=await getDrive()}catch(e){d={}}}
+  if(!demo){try{d=await getDrive()}catch(e){lastErr="drive times: "+e.message;d={}}}
   if(tok!==rt)return; // a newer start point won
   drive=d;render();
 }
 function useHere(h){home=h;showNow();refresh()}
 function showNow(){$("nowFrom").textContent="Right now the page starts from "+(home&&home.exact?"your current location":(home||base).name)+"."+(useGps?"":" Location is off.")+" Page version "+VERSION+"."}
+let locFailed=false,lastErr="";
 function locate(fallback){
   if(!useGps||!navigator.geolocation){fallback();return}
-  navigator.geolocation.getCurrentPosition(p=>{if(!useGps)return; /* a late answer must not undo a home base saved meanwhile */ useHere({name:"Your location",lat:p.coords.latitude,lon:p.coords.longitude,exact:true})},()=>{if(useGps)fallback()},{timeout:9000,maximumAge:3e5});
+  navigator.geolocation.getCurrentPosition(p=>{if(!useGps)return; /* a late answer must not undo a home base saved meanwhile */ locFailed=false;useHere({name:"Your location",lat:p.coords.latitude,lon:p.coords.longitude,exact:true})},()=>{locFailed=true;if(useGps)fallback()},{timeout:9000,maximumAge:3e5});
 }
 const useBase=()=>useHere(base);
 // start view
 $("town").value=base.name;$("useGps").checked=useGps;
-$("useGps").addEventListener("change",e=>{useGps=e.target.checked;store.set("p2.gps",useGps);if(useGps)locate(()=>{$("dmsg").textContent="Location isn't available here, so the home base is used."});else useBase();showNow()});
+$("useGps").addEventListener("change",e=>{useGps=e.target.checked;store.set("p2.gps",useGps);if(useGps){$("dmsg").textContent="Asking for your location…";locate(()=>{$("dmsg").textContent="Your browser isn't sharing location with this page, so the home base is used. On iPhone, check Settings > Privacy & Security > Location Services > Safari Websites, and the aA menu > Website Settings > Location.";render()})}else useBase();showNow()});
 $("gps").addEventListener("click",()=>{$("dmsg").textContent="Asking for your location…";if(!useGps){useGps=true;store.set("p2.gps",true);$("useGps").checked=true}
   locate(()=>{$("dmsg").textContent="Location isn't available here. Your home base is used instead."});setTimeout(()=>{if(home&&home.exact){$("dmsg").textContent="Using your location.";location.hash=""}},1200)});
-$("f").addEventListener("submit",async e=>{
-  e.preventDefault();const q=$("town").value.trim();if(!q)return;
-  $("dmsg").textContent="Finding "+q+"…";let hit=null;
-  if(!demo){try{const j=await api("geo","name="+encodeURIComponent(q.split(",")[0])+"&count=5&language=en&format=json");const st=(q.split(",")[1]||"").trim().toLowerCase();const rs=j.results||[];const g=rs.find(r=>st&&((r.admin1||"").toLowerCase().startsWith(st)||(r.admin1_code||"").toLowerCase()===st))||rs[0];if(g)hit={name:g.name+(g.admin1?", "+g.admin1:""),lat:g.latitude,lon:g.longitude}}catch(err){}}
-  if(!hit){const c=CITIES.find(c=>c[0].toLowerCase().startsWith(q.toLowerCase()));if(c)hit={name:c[0],lat:c[1],lon:c[2]}}
-  if(!hit){$("dmsg").textContent=demo?"This preview can't look up towns, so it only knows a few, like Springfield, Boston or Denver. The live page finds any town.":"Couldn't find "+q+". Try a bigger town nearby.";return}
-  base=hit;store.set("p2.home",base);$("town").value=base.name;
+const STATES={al:"alabama",ak:"alaska",az:"arizona",ar:"arkansas",ca:"california",co:"colorado",ct:"connecticut",de:"delaware",fl:"florida",ga:"georgia",hi:"hawaii",id:"idaho",il:"illinois",in:"indiana",ia:"iowa",ks:"kansas",ky:"kentucky",la:"louisiana",me:"maine",md:"maryland",ma:"massachusetts",mi:"michigan",mn:"minnesota",ms:"mississippi",mo:"missouri",mt:"montana",ne:"nebraska",nv:"nevada",nh:"new hampshire",nj:"new jersey",nm:"new mexico",ny:"new york",nc:"north carolina",nd:"north dakota",oh:"ohio",ok:"oklahoma",or:"oregon",pa:"pennsylvania",ri:"rhode island",sc:"south carolina",sd:"south dakota",tn:"tennessee",tx:"texas",ut:"utah",vt:"vermont",va:"virginia",wa:"washington",wv:"west virginia",wi:"wisconsin",wy:"wyoming"};
+const label=g=>g.name+(g.admin1?", "+g.admin1:"")+(g.country_code&&g.country_code!=="US"?", "+g.country:"");
+function saveBase(hit){
+  base=hit;store.set("p2.home",base);$("town").value=base.name;$("picks").replaceChildren();
   useGps=false;store.set("p2.gps",false);$("useGps").checked=false;
   $("dmsg").textContent="Saved. Starting from "+base.name+" now. Tick the box below to go back to your location.";
   useBase();
-  setTimeout(()=>{location.hash=""},700);
+  setTimeout(()=>{location.hash=""},900);
+}
+$("f").addEventListener("submit",async e=>{
+  e.preventDefault();const q=$("town").value.trim();if(!q)return;
+  $("picks").replaceChildren();
+  const exact=CITIES.find(c=>c[0].toLowerCase()===q.toLowerCase());
+  if(exact){saveBase({name:exact[0],lat:exact[1],lon:exact[2]});return}
+  $("dmsg").textContent="Finding "+q+"…";
+  const [place,where=""]=q.split(",").map(x=>x.trim());
+  let rs=[];
+  if(!demo){try{const j=await api("geo","name="+encodeURIComponent(place)+"&count=10&language=en&format=json");rs=j.results||[]}catch(err){lastErr="town lookup: "+err.message}}
+  if(where){const w=where.toLowerCase(),full=STATES[w]||w;const f=rs.filter(r=>(r.admin1||"").toLowerCase().startsWith(full)||(r.country||"").toLowerCase().startsWith(full)||(r.country_code||"").toLowerCase()===w);if(f.length)rs=f}
+  if(rs.length===1||(rs.length&&where)){const g=rs[0];saveBase({name:label(g),lat:g.latitude,lon:g.longitude});return}
+  if(rs.length>1){ // several places share the name: let him pick
+    $("dmsg").textContent="Which "+place+"?";
+    rs.slice(0,6).forEach(g=>{const btn=document.createElement("button");btn.type="button";btn.className="ghost pick";btn.textContent=label(g);btn.onclick=()=>saveBase({name:label(g),lat:g.latitude,lon:g.longitude});$("picks").append(btn)});
+    return;
+  }
+  const c=CITIES.find(c=>c[0].toLowerCase().startsWith(q.toLowerCase()));
+  if(c){saveBase({name:c[0],lat:c[1],lon:c[2]});return}
+  $("dmsg").textContent=demo?"This preview can't look up towns, so it only knows a few, like Springfield, Boston or Denver. The live page finds any town.":"Couldn't find "+q+". Try adding the state, like Springfield, MA.";
+});
+// details to paste back when something looks wrong
+$("dbg").addEventListener("click",()=>{
+  const info={version:VERSION,at:new Date().toString(),useGps,locFailed,demo,home,base,snowCheckedAt:when&&when.toString(),driveReal,shown:$("spot").textContent+" / "+$("where").textContent+" / "+$("min").textContent+" min",lastErr,browser:navigator.userAgent};
+  const t=JSON.stringify(info,null,1);$("dbgOut").textContent=t;$("dbgOut").hidden=false;
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>{$("dbgMsg").textContent="Copied. Paste it to Liam's helper."},()=>{$("dbgMsg").textContent="Select the text below and copy it."});else $("dbgMsg").textContent="Select the text below and copy it.";
 });
 // views
 function route(){const h=location.hash;$("v-big").hidden=h==="#deep"||h==="#start";$("v-deep").hidden=h!=="#deep";$("v-start").hidden=h!=="#start";if(h==="#start"){showNow();$("dmsg").textContent=""}scrollTo(0,0)}
@@ -286,4 +316,3 @@ setTimeout(()=>{if(!snow)refresh()},9500);
 </script>
 </body>
 </html>
-
