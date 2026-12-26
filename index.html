@@ -57,6 +57,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .start pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:var(--card);padding:10px;border-radius:10px;user-select:all}
 .start .now{border-top:1px solid var(--line);margin-top:18px;padding-top:12px;color:var(--soft)}
 .top.here{justify-content:flex-start;gap:12px}
+/* minimal main screen: the number is the joke */
+#how,#consol,#dir,#depth{display:none!important}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:no-preference){.f{animation:fall 7s linear infinite}@keyframes fall{from{transform:translateY(-40px)}to{transform:translateY(360px)}}}
 </style>
@@ -80,9 +82,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   <div class="bottom">
     <p class="spot" id="spot">&nbsp;</p>
     <p class="where" id="where">&nbsp;</p>
-    <div class="row2"><span id="depth"></span><a class="dir" id="dir" href="#" target="_blank" rel="noopener">Directions ›</a><a class="link" href="#deep">How far for deeper snow ›</a></div>
+    <div class="row2"><span id="depth"></span><a class="dir" id="dir" href="#" target="_blank" rel="noopener">Directions ›</a><a class="link" href="#deep">Deeper snow ›</a></div>
     <p class="tiny" id="stamp"></p>
-    <p class="tiny">Version 9</p>
   </div>
 </div>
 
@@ -115,7 +116,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <script>
 {
 // ---- settings Liam may want to change ----
-const VERSION="9 (Dec 25)";
+const VERSION="10 (Dec 25)";
 const POWDER_CM=15;               // "fresh powder" = 6 in over the last 3 days and today
 const DEFAULT_HOME={name:"Springfield, MA",lat:42.1015,lon:-72.5898};
 const DRIVE_CANDIDATES=24;        // how many nearby snowy ski areas get a real drive time
@@ -222,7 +223,7 @@ function render(){
   $("fromLbl").textContent="From "+(home.exact?"where you are":home.name+(useGps&&locFailed?" (location blocked)":""));
   if(best){
     const far=best.min>ROUGH_MIN||best.mode==="fly";
-    $("you").textContent=far?"Rough luck. You are":"You are";
+    $("you").textContent="You are";
     $("min").textContent=fm(best.min);
     $("min").className="big"+(fm(best.min).length>5?" long":"");
     $("unit").textContent=Math.round(best.min)===1?"minute from fresh powder":"minutes from fresh powder";
