@@ -37,8 +37,8 @@ svg.peaks{position:absolute;left:0;right:0;bottom:0;width:100%;height:46%;z-inde
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .deep h1{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;font-size:clamp(34px,9vw,56px);line-height:1;margin:6px 0 4px}
 .deep .sub{color:var(--soft);margin:0 0 14px}
-.rung{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:2px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
-.rung .n{font-size:clamp(30px,8.5vw,46px);white-space:nowrap}
+.rung{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:2px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.rung .n{font-size:clamp(28px,8vw,42px);white-space:nowrap}
 .rung .n small{font-size:.45em}
 .rung b{display:block;font-size:clamp(20px,5.4vw,26px);line-height:1.15}
 .rung span{color:var(--soft);font-size:15px}
@@ -79,7 +79,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
     <p class="where" id="where">&nbsp;</p>
     <div class="row2"><span id="depth"></span><a class="dir" id="dir" href="#" target="_blank" rel="noopener">Directions ›</a><a class="link" href="#deep">How far for deeper snow ›</a></div>
     <p class="tiny" id="stamp"></p>
-    <p class="tiny">Version 7</p>
+    <p class="tiny">Version 8</p>
   </div>
 </div>
 
@@ -112,7 +112,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <script>
 {
 // ---- settings Liam may want to change ----
-const VERSION="7 (Dec 25)";
+const VERSION="8 (Dec 25)";
 const POWDER_CM=15;               // "fresh powder" = 6 in over the last 3 days and today
 const DEFAULT_HOME={name:"Springfield, MA",lat:42.1015,lon:-72.5898};
 const DRIVE_CANDIDATES=24;        // how many nearby snowy ski areas get a real drive time
