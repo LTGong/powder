@@ -112,7 +112,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <script>
 {
 // ---- settings Liam may want to change ----
-const VERSION="12 (Dec 25)";
+const VERSION="13 (Dec 25)";
 const POWDER_CM=15;               // "fresh powder" = 6 in over the last 3 days and today
 const DEFAULT_HOME={name:"Springfield, MA",lat:42.1015,lon:-72.5898};
 const DRIVE_CANDIDATES=24;        // how many nearby snowy ski areas get a real drive time
@@ -210,7 +210,7 @@ function quip(r,t){
   if(t.min<240)return"Drive time from "+(home.exact?"right here":home.name)+(t.est?", roughly.":".");
   return"That's a long drive. Bring snacks.";
 }
-function stampText(){return demo?"":"Snow checked "+when.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})+(driveReal?" · drive times from OpenStreetMap":" · drive times estimated")}
+function stampText(){return demo?"":"Snow checked "+(when.toDateString()===new Date().toDateString()?"":when.toLocaleDateString("en-US",{weekday:"short"})+" ")+when.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})+(driveReal?" · drive times from OpenStreetMap":" · drive times estimated")}
 function render(){
   if(!snow||!home)return;
   const all=R.map((r,i)=>Object.assign({i,r,cm:snow[i]},timeTo(i)));
@@ -256,7 +256,16 @@ function render(){
 let rt=0;
 async function refresh(){
   const tok=++rt;
-  if(!snow){try{snow=await getSnow();demo=false}catch(e){lastErr="snow: "+e.message;snow=demoSnow();demo=true}}
+  if(!snow){
+    try{snow=await getSnow();demo=false}
+    catch(e){
+      lastErr="snow: "+e.message;
+      try{await new Promise(r=>setTimeout(r,2500));snow=await getSnow();demo=false} // one retry: the free service hiccups now and then
+      catch(e2){const c=store.get("p2.snow");
+        if(c&&c.cm.length===R.length){snow=c.cm;when=new Date(c.t);demo=false} // last real report beats made-up numbers
+        else{snow=demoSnow();demo=true}}
+    }
+  }
   driveReal=false;
   let d={};
   if(!demo){try{d=await getDrive()}catch(e){lastErr="drive times: "+e.message;d={}}}
