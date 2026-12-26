@@ -25,6 +25,8 @@ a{color:inherit}
 .big{font-size:clamp(96px,30vw,230px);letter-spacing:-.02em;margin:4px 0 6px;overflow-wrap:anywhere}
 .big.long{font-size:clamp(72px,21vw,170px)}
 .from{font-size:clamp(26px,7vw,44px);font-weight:700;margin:0;line-height:1.1}
+.consol{font-size:clamp(17px,4.6vw,21px);font-weight:600;margin:12px 0 0;padding-left:12px;border-left:3px solid var(--ink)}
+.consol a{font-weight:700}
 .how{color:var(--soft);font-size:15px;margin:10px 0 0;min-height:1.5em}
 .bottom{position:relative;z-index:1;border-top:3px solid var(--ink);padding-top:12px}
 .spot{font-size:clamp(22px,6vw,32px);font-weight:700;line-height:1.15;margin:0}
@@ -73,13 +75,14 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
     <div class="big" id="min" aria-live="polite">…</div>
     <p class="from" id="unit">minutes from fresh powder</p>
     <p class="how" id="how"></p>
+    <p class="consol" id="consol" hidden></p>
   </div>
   <div class="bottom">
     <p class="spot" id="spot">&nbsp;</p>
     <p class="where" id="where">&nbsp;</p>
     <div class="row2"><span id="depth"></span><a class="dir" id="dir" href="#" target="_blank" rel="noopener">Directions ›</a><a class="link" href="#deep">How far for deeper snow ›</a></div>
     <p class="tiny" id="stamp"></p>
-    <p class="tiny">Version 8</p>
+    <p class="tiny">Version 9</p>
   </div>
 </div>
 
@@ -112,7 +115,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <script>
 {
 // ---- settings Liam may want to change ----
-const VERSION="8 (Dec 25)";
+const VERSION="9 (Dec 25)";
 const POWDER_CM=15;               // "fresh powder" = 6 in over the last 3 days and today
 const DEFAULT_HOME={name:"Springfield, MA",lat:42.1015,lon:-72.5898};
 const DRIVE_CANDIDATES=24;        // how many nearby snowy ski areas get a real drive time
@@ -199,6 +202,10 @@ function timeTo(i){
 const fm=n=>Math.round(n).toLocaleString("en-US");
 const inch=cm=>Math.max(1,Math.round(cm/2.54));
 const dirUrl=r=>"https://www.google.com/maps/dir/?api=1&destination="+r[2]+","+r[3];
+// how skiers talk about new snow, in inches over the last three days
+const word=inches=>inches>=24?"A storm for the record books":inches>=12?"A deep day":inches>=6?"A powder day":inches>=3?"A fresh coat":"A dusting";
+const hm=m=>m<120?fm(m)+" min":(Math.floor(m/60)+" h "+String(Math.round(m%60)).padStart(2,"0")+" min");
+const ROUGH_MIN=300; // past 5 hours away, say so
 function quip(r,t){
   if(/Chile/.test(r[1]))return"Of course it's Chile.";
   if(t.mode==="fly")return r[2]<0?"By plane, door to lift. Yes, it's summer there. It snowed anyway.":"By plane, door to lift, give or take.";
@@ -214,17 +221,22 @@ function render(){
   const best=fresh[0];
   $("fromLbl").textContent="From "+(home.exact?"where you are":home.name+(useGps&&locFailed?" (location blocked)":""));
   if(best){
-    $("you").textContent="You are";
+    const far=best.min>ROUGH_MIN||best.mode==="fly";
+    $("you").textContent=far?"Rough luck. You are":"You are";
     $("min").textContent=fm(best.min);
     $("min").className="big"+(fm(best.min).length>5?" long":"");
     $("unit").textContent=Math.round(best.min)===1?"minute from fresh powder":"minutes from fresh powder";
     $("how").textContent=quip(best.r,best);
     $("spot").textContent=best.r[0];
     $("where").textContent=best.r[1];
-    $("depth").textContent=inch(best.cm)+" in of new snow";
+    $("depth").textContent=word(inch(best.cm))+": "+inch(best.cm)+" in of new snow";
     $("dir").href=dirUrl(best.r);$("dir").hidden=best.mode==="fly";
+    // consolation: the nearest drivable snow worth mentioning
+    const near=far?all.filter(x=>x.mode==="drive"&&x.cm>=5&&x.min<best.min&&x.min<=ROUGH_MIN).sort((a,b)=>b.cm/(a.min+60)-a.cm/(b.min+60)||a.min-b.min)[0]:null;
+    const c=$("consol");c.hidden=!near;
+    if(near){c.textContent="Or settle for "+inch(near.cm)+" in at "+near.r[0]+", "+hm(near.min)+" away. ";const a=document.createElement("a");a.href=dirUrl(near.r);a.target="_blank";a.rel="noopener";a.textContent="Directions ›";c.append(a)}
   }else{
-    const top=all.slice().sort((a,b)=>b.cm-a.cm)[0];
+    const top=all.slice().sort((a,b)=>b.cm-a.cm)[0];$("consol").hidden=true;
     $("you").textContent="Nowhere on Earth has";
     $("min").textContent="6\u2033";$("min").className="big";
     $("unit").textContent="of fresh snow right now";
@@ -238,7 +250,6 @@ function render(){
   snowy.forEach(x=>{if(x.cm>deepest+2.5){steps.push(x);deepest=x.cm}});
   const maxcm=Math.max(...steps.map(x=>x.cm),1);
   const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-  const hm=m=>m<120?fm(m)+" min":(Math.floor(m/60)+" h "+String(Math.round(m%60)).padStart(2,"0")+" min");
   $("rungs").innerHTML=steps.slice(0,8).map(x=>`<div class="rung"><div class="n">${inch(x.cm)}<small> in</small></div><div><b>${esc(x.r[0])}</b><span>${esc(x.r[1])} · ${hm(x.min)}${x.mode==="fly"?" by plane":" driving"}</span><div class="bar"><i style="width:${Math.round(x.cm/maxcm*100)}%"></i></div></div></div>`).join("")||"<p>No snow worth the trip right now.</p>";
   $("deepSub").textContent="From "+(home.exact?"where you are":home.name)+". Each step down is deeper snow that takes longer to reach.";
   const st=stampText();$("stamp").textContent=st;$("stamp2").textContent=st;
