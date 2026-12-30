@@ -89,7 +89,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 
   <div class="note">
     <p><b>What this knows:</b> snow on the ground, new snow in the last three days, and daily highs and rain for the next week, from weather models (Open-Meteo, mostly NOAA's). Drive times come from OpenStreetMap routing.</p>
-    <p>For a day ahead, the snow on the ground is the model's own forecast, which gets shakier the further out you look. The underlined high is the ride day.</p>
+    <p>For a day ahead, the base is a rule of thumb: today's base, plus forecast snow, minus about a quarter inch for every degree a day's high is above freezing. The underlined high is the ride day, and forecasts get shakier the further out you look.</p>
     <p><b>What it can't know:</b> whether trails are groomed, open, or closed, lake ice, or what wind and traffic did to the base. The snow depth is a model estimate for the town, not a measurement on the trail. Check the state trail report before you load the trailer.</p>
     <p id="stamp"></p>
   </div>
@@ -111,7 +111,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <script>
 {
 // ---------- things you might want to change ----------
-const VERSION="3 (Dec 29)";
+const VERSION="4 (Dec 29)";
 const DEFAULT_HOME={name:"the Twin Cities",lat:44.98,lon:-93.27};
 const DEFAULT_BASE_IN=8;      // snow on the ground that counts as "enough"
 const SOFT_F=34;              // a high at or above this: soft afternoons
@@ -154,14 +154,10 @@ function parse(x){
   const days=(d.time||[]).length, today=Math.max(0,days-7); // past_days=3, then today and 6 days ahead
   const sum=(arr,a,b)=>(arr||[]).slice(a,b).reduce((p,q)=>p+(+q||0),0);
   const dates=(d.time||[]).slice(today);
-  // the model's snow depth at noon on each of the 7 days
-  const ht=h.time||[],hd=h.snow_depth||[];
-  const depthAt=dates.map(dt=>{const k=ht.indexOf(dt+"T12:00");return k<0||hd[k]==null?null:toIn(hd[k],hu.snow_depth)});
   return{
     base:toIn(c.snow_depth,cu.snow_depth),
     newIn:toIn(sum(d.snowfall_sum,0,today+1),du.snowfall_sum),
     snowF:(d.snowfall_sum||[]).slice(today).map(v=>toIn(+v||0,du.snowfall_sum)),
-    depthAt,
     highs:(d.temperature_2m_max||[]).slice(today).map(v=>toF(v,du.temperature_2m_max)),
     rain:(d.rain_sum||[]).slice(today).map(v=>toIn(+v||0,du.rain_sum)),
     days:dates
@@ -169,7 +165,7 @@ function parse(x){
 }
 async function liveWx(){
   const parts=[];for(let i=0;i<A.length;i+=11)parts.push(A.slice(i,i+11));
-  const res=await Promise.all(parts.map(p=>twice(()=>get("wx","latitude="+p.map(a=>a[2]).join(",")+"&longitude="+p.map(a=>a[3]).join(",")+"&current=snow_depth&hourly=snow_depth&daily=snowfall_sum,rain_sum,temperature_2m_max&past_days=3&forecast_days=7&timezone=America%2FChicago"))));
+  const res=await Promise.all(parts.map(p=>twice(()=>get("wx","latitude="+p.map(a=>a[2]).join(",")+"&longitude="+p.map(a=>a[3]).join(",")+"&current=snow_depth&daily=snowfall_sum,rain_sum,temperature_2m_max&past_days=3&forecast_days=7&timezone=America%2FChicago"))));
   const out=[];res.forEach(j=>(Array.isArray(j)?j:[j]).forEach(x=>out.push(parse(x))));
   if(out.length!==A.length)throw new Error("got "+out.length+" areas");
   return out;
@@ -180,14 +176,13 @@ function sampleWx(){
   return A.map((a,i)=>{const r=Math.abs(Math.sin(i*12.9898+a[2]*78.233))*43758.5453%1;
     const base=a[0] in SAMPLE_BASE?SAMPLE_BASE[a[0]]:Math.round((a[2]-44.5)*r*7*10)/10;
     const highs=[31,28,35,33,26,22,29].map((v,k)=>v+Math.round((r*7+k)%5)-2+(a[2]<45.5?4:0));
-    const snowF=[0,0,1.5,0,3,r>.5?2:0,0];let b=base;
-    const depthAt=snowF.map((f,k)=>k?(b=Math.max(0,b+f*.7-Math.max(0,highs[k]-34)*.3)):b);
-    return{base,newIn:r>.7?Math.round(r*40)/10:0,snowF,depthAt,highs,rain:[0,0,0,0,0,0,0],days:[]}});
+    const snowF=[0,0,1.5,0,3,r>.5?2:0,0];
+    return{base,newIn:r>.7?Math.round(r*40)/10:0,snowF,highs,rain:[0,0,0,0,0,0,0],days:[]}});
 }
 async function getWx(){
-  const c=store.get("s2.wx");
+  const c=store.get("s3.wx");
   if(c&&c.v.length===A.length&&Date.now()-c.t<18e5){wxWhen=new Date(c.t);return c.v}
-  const v=await liveWx();wxWhen=new Date();store.set("s2.wx",{t:+wxWhen,v});return v;
+  const v=await liveWx();wxWhen=new Date();store.set("s3.wx",{t:+wxWhen,v});return v;
 }
 
 // ---- drive times: one table request from home to every area ----
@@ -206,15 +201,15 @@ async function getDrive(){
 
 // ---- judging an area for the chosen ride day ----
 let day=0; // 0 = today, 1..6 = days ahead
+// Base on a day ahead: today's base, plus forecast snow (it settles to about 70%),
+// minus melt for each day with a high above freezing, minus a little for rain.
+// (The weather model's own snow-depth forecast jumps around between models, so it isn't used.)
+const MELT_IN_PER_DEG=0.25;   // inches of base lost per day per degree F the high is above 32
 function baseOn(w,k){
   if(!w||w.base==null)return null;
-  if(!k)return w.base;
-  // The forecast model and today's snow analysis don't always agree on how much is there now,
-  // so take today's base and add the forecast's change from today to that day.
-  const d0=w.depthAt&&w.depthAt[0],dk=w.depthAt&&w.depthAt[k];
-  if(d0!=null&&dk!=null&&d0>=1)return Math.max(0,w.base+dk-d0);
-  // otherwise: today's base, plus settled new snow, minus a rough melt
-  let b=w.base;for(let i=1;i<=k;i++)b=Math.max(0,b+(w.snowF[i]||0)*.7-Math.max(0,(w.highs[i]||0)-34)*.3);return b;
+  let b=w.base;
+  for(let i=1;i<=k;i++)b=Math.max(0,b+(w.snowF[i]||0)*.7-Math.max(0,(w.highs[i]||0)-32)*MELT_IN_PER_DEG-(w.rain[i]||0)*2);
+  return b;
 }
 function judge(w){
   const b=baseOn(w,day);
@@ -287,7 +282,7 @@ async function refresh(){
   if(!wx){
     try{wx=await getWx();demo=false}
     catch(e){lastErr="snow: "+e.message;
-      const c=store.get("s2.wx");
+      const c=store.get("s3.wx");
       if(c&&c.v.length===A.length){wx=c.v;wxWhen=new Date(c.t);demo=false}  // last real report beats sample numbers
       else{wx=sampleWx();demo=true}}
   }
