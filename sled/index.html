@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14181c">
+<title>Sled Report</title>
+<meta name="claude:search" content="A phone page for a snowmobiler in the Twin Cities: the nearest trail area with enough snow on the ground and no thaw coming, as a big drive time, then every trail area in Minnesota, Wisconsin and the Upper Peninsula ranked by drive with snow base, new snow and coming highs, each linked to its state trail report. Charcoal with blaze-orange trail-marker accents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#14181c;--bg2:#1c2228;--card:#20272e;--ink:#f4f1ea;--soft:rgba(244,241,234,.72);--line:rgba(244,241,234,.16);--blaze:#ff6a13;--good:#3fc77f;--ok:#f2b33d;--bad:#ff5a4e;--none:#7d858c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--soft)}
+.top b{color:var(--ink)}
+.linkbtn{font:inherit;color:var(--ink);background:none;border:0;padding:10px 0;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.hero{position:relative;margin:6px 0 18px;padding:18px 18px 16px;border-radius:18px;background:var(--bg2);overflow:hidden}
+.hero:before{content:"";position:absolute;right:-26px;top:-26px;width:110px;height:110px;background:var(--blaze);transform:rotate(45deg);opacity:.95}
+.kicker{position:relative;font-weight:700;font-size:15px;letter-spacing:.02em;text-transform:uppercase;color:var(--soft);margin:0}
+.big{position:relative;font-family:"Archivo Black",Impact,"Arial Black",sans-serif;font-size:clamp(76px,24vw,150px);line-height:.92;margin:8px 0 2px;letter-spacing:-.02em}
+.big small{font-size:.32em;letter-spacing:0;margin-left:.15em}
+.unit{position:relative;font-size:clamp(18px,5vw,22px);font-weight:600;margin:0 0 12px}
+.place{font-size:clamp(24px,7vw,34px);font-weight:700;line-height:1.1;margin:0}
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 4px;font-size:15px;color:var(--soft)}
+.facts b{color:var(--ink);font-size:17px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:12px;font-weight:700;text-decoration:none;border:2px solid var(--ink)}
+.btn.main{background:var(--blaze);border-color:var(--blaze);color:#14181c}
+h2{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;font-size:24px;margin:22px 0 6px}
+.controls{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;color:var(--soft);margin-bottom:6px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{font:inherit;font-weight:600;color:var(--soft);background:none;border:0;padding:8px 12px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.days .seg{flex-wrap:wrap}.days .seg button{padding:8px 10px}
+.highs u{text-decoration-thickness:2px;text-underline-offset:3px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.row .nm{font-weight:700;font-size:17px;line-height:1.2}
+.row .nm span{color:var(--soft);font-weight:600;font-size:14px;margin-left:4px}
+.row .dt{text-align:right;font-weight:700;white-space:nowrap}
+.row .dt small{display:block;color:var(--soft);font-weight:400;font-size:12px}
+.row .info{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--soft);align-items:center}
+.row .info b{color:var(--ink)}
+.row .info a{min-height:32px;display:inline-flex;align-items:center}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;color:#14181c}
+.t-good{background:var(--good)}.t-ok{background:var(--ok)}.t-bad{background:var(--bad)}.t-thin{background:var(--ok)}.t-none{background:var(--none)}
+.bar{flex-basis:100%;height:6px;border-radius:3px;background:var(--card);overflow:hidden;margin-top:2px}.bar i{display:block;height:100%;background:var(--ink)}
+.highs{font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.warm{color:var(--bad);font-weight:700}
+.note{color:var(--soft);font-size:14px;border-top:1px solid var(--line);margin-top:18px;padding-top:12px}
+.note p{margin:0 0 8px}
+.demo{background:var(--bad);color:#fff;font-weight:700;border-radius:6px;padding:1px 7px}
+.start label{display:block;font-weight:600;margin:14px 0 6px}
+.start input[type=text]{font:inherit;font-size:16px;width:100%;min-height:48px;border:0;border-radius:12px;padding:8px 14px;color:#14181c;background:#fff}
+.start .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.start button{font:inherit;font-weight:700;min-height:44px;border-radius:12px;padding:8px 16px;border:2px solid var(--blaze);background:var(--blaze);color:#14181c;cursor:pointer}
+.start button.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
+.msg{min-height:1.5em;color:var(--soft);margin:8px 0 0}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--blaze);outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap" id="v-main">
+  <div class="top"><span id="fromLbl">From the Twin Cities</span><a class="linkbtn" href="#start">Change</a></div>
+  <div class="controls days"><span>Ride day:</span><div class="seg" id="segDay" role="group" aria-label="Ride day"></div></div>
+  <section class="hero" aria-live="polite">
+    <p class="kicker" id="kick">Nearest good riding</p>
+    <div class="big" id="big">…</div>
+    <p class="unit" id="unit">checking the snow</p>
+    <p class="place" id="place">&nbsp;</p>
+    <div class="facts" id="facts"></div>
+    <div class="acts" id="acts"></div>
+  </section>
+
+  <h2>Every trail area</h2>
+  <div class="controls">
+    <span>Enough base:</span>
+    <div class="seg" id="segBase" role="group" aria-label="Snow needed on the ground">
+      <button type="button" data-v="6">6 in</button><button type="button" data-v="8">8 in</button><button type="button" data-v="12">12 in</button>
+    </div>
+    <div class="seg" id="segSort" role="group" aria-label="Sort">
+      <button type="button" data-v="drive">Closest</button><button type="button" data-v="snow">Most snow</button>
+    </div>
+  </div>
+  <div id="list"></div>
+
+  <div class="note">
+    <p><b>What this knows:</b> snow on the ground, new snow in the last three days, and daily highs and rain for the next week, from weather models (Open-Meteo, mostly NOAA's). Drive times come from OpenStreetMap routing.</p>
+    <p>For a day ahead, the snow on the ground is the model's own forecast, which gets shakier the further out you look. The underlined high is the ride day.</p>
+    <p><b>What it can't know:</b> whether trails are groomed, open, or closed, lake ice, or what wind and traffic did to the base. The snow depth is a model estimate for the town, not a measurement on the trail. Check the state trail report before you load the trailer.</p>
+    <p id="stamp"></p>
+  </div>
+</div>
+
+<div class="wrap start" id="v-start" hidden>
+  <div class="top"><a class="linkbtn" href="#">‹ Back</a></div>
+  <h2>Where you start</h2>
+  <p class="msg" style="margin-top:0">Type the town you drive from. The page remembers it on this phone.</p>
+  <form id="f">
+    <label for="town">Starting town</label>
+    <input type="text" id="town" autocomplete="off" placeholder="Minneapolis, MN">
+    <div class="btns"><button type="submit">Save</button><button type="button" class="ghost" id="reset">Back to Twin Cities</button></div>
+    <p class="msg" id="dmsg" aria-live="polite"></p>
+    <div class="btns" id="picks"></div>
+  </form>
+</div>
+
+<script>
+{
+// ---------- things you might want to change ----------
+const VERSION="2 (Dec 29)";
+const DEFAULT_HOME={name:"the Twin Cities",lat:44.98,lon:-93.27};
+const DEFAULT_BASE_IN=8;      // snow on the ground that counts as "enough"
+const SOFT_F=34;              // a high at or above this: soft afternoons
+const THAW_F=40;              // a high at or above this, or real rain: thaw coming
+const RAIN_IN=0.1;            // rain over the next days that counts as a thaw
+// [area, state, lat, lon]
+const A=[
+["Grand Marais & Gunflint Trail","MN",47.75,-90.33],["Isabella","MN",47.62,-91.36],["Ely","MN",47.90,-91.87],["Tower & Lake Vermilion","MN",47.80,-92.28],["Two Harbors & North Shore","MN",47.02,-91.67],["Duluth","MN",46.79,-92.10],["International Falls","MN",48.60,-93.41],["Baudette & Lake of the Woods","MN",48.71,-94.60],["Grand Rapids","MN",47.24,-93.53],["Bemidji","MN",47.47,-94.88],["Walker & Leech Lake","MN",47.10,-94.59],["Park Rapids","MN",46.92,-95.06],["Detroit Lakes","MN",46.82,-95.85],["Brainerd Lakes","MN",46.36,-94.20],["Mille Lacs","MN",46.15,-93.60],["Hinckley","MN",46.01,-92.94],["Alexandria","MN",45.88,-95.38],
+["Hayward","WI",46.01,-91.48],["Cable","WI",46.21,-91.29],["Spooner","WI",45.82,-91.89],["Siren & Burnett County","WI",45.79,-92.38],["Rice Lake","WI",45.51,-91.74],["Ladysmith","WI",45.46,-91.10],["Park Falls","WI",45.93,-90.44],["Mercer","WI",46.17,-90.07],["Hurley & Iron County","WI",46.45,-90.19],["Ashland & Bayfield","WI",46.59,-90.88],["Boulder Junction","WI",46.11,-89.64],["Minocqua","WI",45.87,-89.71],["Eagle River","WI",45.92,-89.24],["Rhinelander","WI",45.64,-89.41],["Tomahawk","WI",45.47,-89.73],["Medford","WI",45.14,-90.34],["Black River Falls","WI",44.29,-90.85],["New Richmond & St. Croix County","WI",45.12,-92.54],
+["Ironwood & Bessemer","MI",46.47,-90.10],["Lake Gogebic","MI",46.59,-89.56],["Ontonagon & Porcupine Mountains","MI",46.87,-89.31],["Houghton & Hancock","MI",47.12,-88.57],["Copper Harbor & Keweenaw","MI",47.47,-87.89],["Iron River","MI",46.09,-88.64],["Marquette","MI",46.55,-87.40],["Munising","MI",46.41,-86.65],["Paradise & Tahquamenon","MI",46.63,-85.04]
+];
+const REPORT={
+  MN:["Minnesota DNR trail conditions","https://dnr.state.mn.us/snow_depth/index.html"],
+  WI:["Travel Wisconsin trail report","https://www.travelwisconsin.com/snow-report/snowmobile"],
+  MI:["UP snowmobile trail report","https://www.uptravel.com/recreation/snowmobile-trail-report/"]
+};
+const STATE_NAME={MN:"Minnesota",WI:"Wisconsin",MI:"Michigan UP"};
+// ------------------------------------------------------
+
+const $=id=>document.getElementById(id);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const HOST={wx:"https://api.open-meteo.com/v1/forecast?",geo:"https://geocoding-api.open-meteo.com/v1/search?",route:"https://router.project-osrm.org/table/v1/driving/"};
+function get(kind,qs,ms){
+  const ac=new AbortController();const t=setTimeout(()=>ac.abort(),ms||20000);
+  return fetch(HOST[kind]+qs,{signal:ac.signal}).then(r=>{clearTimeout(t);return r.ok?r.json():Promise.reject(new Error("HTTP "+r.status))});
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function twice(fn){try{return await fn()}catch(e){await wait(2500);return fn()}}
+
+let home=store.get("s1.home")||DEFAULT_HOME;
+let baseIn=store.get("s1.base")||DEFAULT_BASE_IN;
+let sortBy=store.get("s1.sort")||"drive";
+let wx=null,wxWhen=null,demo=false,drive=null,driveReal=false,lastErr="";
+
+// ---- weather: 4 small requests (the free service times out on one big one) ----
+const toIn=(v,u)=>v==null?null:u==="m"?v*39.37:u==="cm"?v/2.54:u==="mm"?v/25.4:u==="ft"?v*12:+v;
+const toF=(v,u)=>v==null?null:/F/.test(u||"")?+v:v*9/5+32;
+function parse(x){
+  const cu=x.current_units||{},du=x.daily_units||{},hu=x.hourly_units||{},c=x.current||{},d=x.daily||{},h=x.hourly||{};
+  const days=(d.time||[]).length, today=Math.max(0,days-7); // past_days=3, then today and 6 days ahead
+  const sum=(arr,a,b)=>(arr||[]).slice(a,b).reduce((p,q)=>p+(+q||0),0);
+  const dates=(d.time||[]).slice(today);
+  // the model's snow depth at noon on each of the 7 days
+  const ht=h.time||[],hd=h.snow_depth||[];
+  const depthAt=dates.map(dt=>{const k=ht.indexOf(dt+"T12:00");return k<0||hd[k]==null?null:toIn(hd[k],hu.snow_depth)});
+  return{
+    base:toIn(c.snow_depth,cu.snow_depth),
+    newIn:toIn(sum(d.snowfall_sum,0,today+1),du.snowfall_sum),
+    snowF:(d.snowfall_sum||[]).slice(today).map(v=>toIn(+v||0,du.snowfall_sum)),
+    depthAt,
+    highs:(d.temperature_2m_max||[]).slice(today).map(v=>toF(v,du.temperature_2m_max)),
+    rain:(d.rain_sum||[]).slice(today).map(v=>toIn(+v||0,du.rain_sum)),
+    days:dates
+  };
+}
+async function liveWx(){
+  const parts=[];for(let i=0;i<A.length;i+=11)parts.push(A.slice(i,i+11));
+  const res=await Promise.all(parts.map(p=>twice(()=>get("wx","latitude="+p.map(a=>a[2]).join(",")+"&longitude="+p.map(a=>a[3]).join(",")+"&current=snow_depth&hourly=snow_depth&daily=snowfall_sum,rain_sum,temperature_2m_max&past_days=3&forecast_days=7&timezone=America%2FChicago"))));
+  const out=[];res.forEach(j=>(Array.isArray(j)?j:[j]).forEach(x=>out.push(parse(x))));
+  if(out.length!==A.length)throw new Error("got "+out.length+" areas");
+  return out;
+}
+// sample numbers for the preview: snow on the ground as the models had it on Dec 29 where checked, made up elsewhere
+const SAMPLE_BASE={"Ely":16.5,"Cable":13,"Rice Lake":6.7,"Ashland & Bayfield":6.7,"Hayward":5.5,"Ladysmith":5.1,"Park Falls":3.9,"Hurley & Iron County":3.9,"Spooner":2.8,"Mercer":2,"Siren & Burnett County":0,"Boulder Junction":0,"Eagle River":0,"Marquette":0};
+function sampleWx(){
+  return A.map((a,i)=>{const r=Math.abs(Math.sin(i*12.9898+a[2]*78.233))*43758.5453%1;
+    const base=a[0] in SAMPLE_BASE?SAMPLE_BASE[a[0]]:Math.round((a[2]-44.5)*r*7*10)/10;
+    const highs=[31,28,35,33,26,22,29].map((v,k)=>v+Math.round((r*7+k)%5)-2+(a[2]<45.5?4:0));
+    const snowF=[0,0,1.5,0,3,r>.5?2:0,0];let b=base;
+    const depthAt=snowF.map((f,k)=>k?(b=Math.max(0,b+f*.7-Math.max(0,highs[k]-34)*.3)):b);
+    return{base,newIn:r>.7?Math.round(r*40)/10:0,snowF,depthAt,highs,rain:[0,0,0,0,0,0,0],days:[]}});
+}
+async function getWx(){
+  const c=store.get("s2.wx");
+  if(c&&c.v.length===A.length&&Date.now()-c.t<18e5){wxWhen=new Date(c.t);return c.v}
+  const v=await liveWx();wxWhen=new Date();store.set("s2.wx",{t:+wxWhen,v});return v;
+}
+
+// ---- drive times: one table request from home to every area ----
+const miles=(a,b,c,d)=>{const k=Math.PI/180,x=Math.sin((c-a)*k/2)**2+Math.cos(a*k)*Math.cos(c*k)*Math.sin((d-b)*k/2)**2;return 3958.8*2*Math.asin(Math.sqrt(x))};
+const guess=i=>miles(home.lat,home.lon,A[i][2],A[i][3])*1.25/52*60;
+async function getDrive(){
+  const key="s1.drive."+home.lat.toFixed(2)+","+home.lon.toFixed(2);
+  const c=store.get(key);
+  if(c&&c.d.length===A.length&&Date.now()-c.t<7*864e5){driveReal=true;return c.d}
+  const coords=[home.lon.toFixed(5)+","+home.lat.toFixed(5)].concat(A.map(a=>a[3]+","+a[2])).join(";");
+  const j=await twice(()=>get("route",coords+"?sources=0&annotations=duration",25000));
+  const d=(j.durations&&j.durations[0]||[]).slice(1).map(s=>s==null?null:s/60);
+  if(d.length!==A.length)throw new Error("route table short");
+  store.set(key,{t:Date.now(),d});driveReal=true;return d;
+}
+
+// ---- judging an area for the chosen ride day ----
+let day=0; // 0 = today, 1..6 = days ahead
+function baseOn(w,k){
+  if(!w||w.base==null)return null;
+  if(!k)return w.base;
+  if(w.depthAt&&w.depthAt[k]!=null)return w.depthAt[k];
+  // no model depth that far out: today's base, plus settled new snow, minus a rough melt
+  let b=w.base;for(let i=1;i<=k;i++)b=Math.max(0,b+(w.snowF[i]||0)*.7-Math.max(0,(w.highs[i]||0)-34)*.3);return b;
+}
+function judge(w){
+  const b=baseOn(w,day);
+  if(b==null)return{k:"none",t:"No data",b:0};
+  const hiDay=w.highs[day]==null?-99:w.highs[day];
+  const hiBefore=Math.max(-99,...w.highs.slice(0,day+1).filter(v=>v!=null));
+  const rain=w.rain.slice(0,day+1).reduce((p,q)=>p+(q||0),0);
+  if(b<2)return{k:"none",t:"No snow",b};
+  if(b<baseIn)return{k:"thin",t:"Thin",b};
+  if(rain>=RAIN_IN)return{k:"bad",t:day?"Rain before then":"Rain today",b};
+  if(hiBefore>=THAW_F)return{k:"bad",t:day?"Thaw before then":"Thawing today",b};
+  if(hiDay>=SOFT_F)return{k:"ok",t:"Soft afternoon",b};
+  return{k:"good",t:"Good",b};
+}
+const rideable=j=>j.k==="good"||j.k==="ok";
+const inch=v=>v<1?"0":v<10?(Math.round(v*2)/2).toString():Math.round(v).toString();
+const hm=m=>{m=Math.round(m);return m<60?m+" min":Math.floor(m/60)+" h "+String(m%60).padStart(2,"0")+" min"};
+const hmBig=m=>{m=Math.round(m);return Math.floor(m/60)+":"+String(m%60).padStart(2,"0")};
+const dirUrl=a=>"https://www.google.com/maps/dir/?api=1&destination="+a[2]+","+a[3];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const dayName=s=>s?new Date(s+"T12:00").toLocaleDateString("en-US",{weekday:"short"}):"";
+function highsHtml(w){
+  return w.highs.map((v,k)=>{if(v==null)return"–";const r=Math.round(v);let t=r>=SOFT_F?`<span class="warm">${r}</span>`:String(r);return k===day?`<u>${t}</u>`:t}).join(" ")+"°F";
+}
+function dayLabel(k,long){const d=new Date();d.setDate(d.getDate()+k);return k===0?"today":k===1&&long?"tomorrow":d.toLocaleDateString("en-US",{weekday:long?"long":"short"})}
+const newHtml=w=>day?`+${inch(w.snowF.slice(1,day+1).reduce((p,q)=>p+(q||0),0))} in coming by ${esc(dayLabel(day))}`:`+${inch(w.newIn||0)} in new (3 days)`;
+
+function render(){
+  if(!wx)return;
+  $("fromLbl").innerHTML="From <b>"+esc(home.name)+"</b>";
+  $("segDay").innerHTML=[0,1,2,3,4,5,6].map(k=>`<button type="button" data-v="${k}" aria-pressed="${k===day}">${k?dayLabel(k):"Today"}</button>`).join("");
+  const when=day?dayLabel(day,true):"today";
+  const all=A.map((a,i)=>{const w=wx[i],j=judge(w);const real=drive&&drive[i]!=null;return{a,i,w,j,min:real?drive[i]:guess(i),est:!real}});
+  const good=all.filter(x=>rideable(x.j)).sort((p,q)=>p.min-q.min);
+  // nearest rideable area, but skip ahead to a fully "Good" one if it's under 45 minutes farther
+  const firstGood=good.find(x=>x.j.k==="good");
+  const best=firstGood&&good[0]&&firstGood.min-good[0].min<45?firstGood:good[0];
+  const acts=$("acts");acts.replaceChildren();
+  const link=(txt,href,cls)=>{const l=document.createElement("a");l.className="btn"+(cls?" "+cls:"");l.href=href;l.target="_blank";l.rel="noopener";l.textContent=txt;acts.append(l)};
+  if(best){
+    const w=best.w;
+    $("kick").textContent="Nearest good riding "+when;
+    $("big").textContent=best.min<60?String(Math.round(best.min)):hmBig(best.min);
+    $("unit").textContent=(best.min<60?"minutes":"hours")+" of driving"+(best.est?(demo?", roughly":", roughly (road times still loading)"):"");
+    $("place").textContent=best.a[0]+", "+best.a[1];
+    $("facts").innerHTML=`<span><b>${inch(best.j.b)} in</b> ${day?"expected on the ground "+esc(when):"on the ground"}</span><span>${newHtml(w)}</span><span>Highs, today on: <b class="highs">${highsHtml(w)}</b></span><span class="tag t-${best.j.k}">${esc(best.j.t)}</span>`;
+    link("Trail report ›",REPORT[best.a[1]][1],"main");link("Directions ›",dirUrl(best.a));
+  }else{
+    const deep=all.slice().sort((p,q)=>q.j.b-p.j.b)[0];
+    $("kick").textContent="No good riding "+when;
+    $("big").innerHTML=esc(inch(deep.j.b))+"<small>in</small>";
+    $("unit").textContent="is the most snow "+(day?"expected "+when:"on the ground")+" anywhere on the list";
+    $("place").textContent=deep.a[0]+", "+deep.a[1]+" · "+hm(deep.min);
+    $("facts").innerHTML=`<span>Needs ${baseIn} in and no thaw to count. Highs there <b class="highs">${highsHtml(deep.w)}</b></span>`;
+    link("Trail report ›",REPORT[deep.a[1]][1],"main");
+  }
+  const rows=all.slice().sort(sortBy==="snow"?(p,q)=>q.j.b-p.j.b||p.min-q.min:(p,q)=>p.min-q.min);
+  const maxB=Math.max(24,...all.map(x=>x.j.b));
+  $("list").innerHTML=rows.map(x=>`<div class="row"><div class="nm">${esc(x.a[0])}<span>${x.a[1]}</span></div><div class="dt">${x.est?"≈":""}${esc(hm(x.min))}<small>drive</small></div><div class="info"><span class="tag t-${x.j.k}">${esc(x.j.t)}</span><span><b>${inch(x.j.b)} in</b> base${day?" "+esc(dayLabel(day)):""}</span><span>${newHtml(x.w)}</span><span>highs <span class="highs">${highsHtml(x.w)}</span></span><a href="${REPORT[x.a[1]][1]}" target="_blank" rel="noopener">Report ›</a><a href="${dirUrl(x.a)}" target="_blank" rel="noopener">Map ›</a><div class="bar"><i style="width:${Math.round(Math.min(1,x.j.b/maxB)*100)}%"></i></div></div></div>`).join("");
+  for(const b of $("segBase").children)b.setAttribute("aria-pressed",+b.dataset.v===baseIn);
+  for(const b of $("segSort").children)b.setAttribute("aria-pressed",b.dataset.v===sortBy);
+  const st=$("stamp");
+  if(demo){st.innerHTML='<span class="demo">Sample numbers</span> Live snow and drive times load once this page is online.'}
+  else st.textContent="Snow checked "+(wxWhen.toDateString()===new Date().toDateString()?"":wxWhen.toLocaleDateString("en-US",{weekday:"short"})+" ")+wxWhen.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})+(driveReal?" · drive times from OpenStreetMap":" · drive times estimated")+" · version "+VERSION;
+}
+
+let tok=0;
+async function refresh(){
+  const my=++tok;
+  if(!wx){
+    try{wx=await getWx();demo=false}
+    catch(e){lastErr="snow: "+e.message;
+      const c=store.get("s2.wx");
+      if(c&&c.v.length===A.length){wx=c.v;wxWhen=new Date(c.t);demo=false}  // last real report beats sample numbers
+      else{wx=sampleWx();demo=true}}
+  }
+  if(my!==tok)return;
+  drive=null;driveReal=false;render();
+  if(!demo){try{const d=await getDrive();if(my!==tok)return;drive=d;render()}catch(e){lastErr="drive: "+e.message}}
+}
+
+// ---- controls ----
+$("segBase").addEventListener("click",e=>{const v=+e.target.dataset.v;if(v){baseIn=v;store.set("s1.base",v);render()}});
+$("segDay").addEventListener("click",e=>{const v=e.target.dataset.v;if(v!=null){day=+v;render()}});
+$("segSort").addEventListener("click",e=>{const v=e.target.dataset.v;if(v){sortBy=v;store.set("s1.sort",v);render()}});
+
+// ---- start town ----
+const STATES={mn:"minnesota",wi:"wisconsin",mi:"michigan",ia:"iowa",nd:"north dakota",sd:"south dakota",il:"illinois"};
+const label=g=>g.name+(g.admin1?", "+g.admin1:"");
+function saveHome(h){home=h;store.set("s1.home",h);$("picks").replaceChildren();$("dmsg").textContent="Saved. Starting from "+h.name+".";drive=null;refresh();setTimeout(()=>{location.hash=""},800)}
+$("reset").onclick=()=>{$("town").value="";saveHome(DEFAULT_HOME)};
+$("f").addEventListener("submit",async e=>{
+  e.preventDefault();const q=$("town").value.trim();if(!q)return;
+  $("picks").replaceChildren();$("dmsg").textContent="Finding "+q+"…";
+  const [place,where=""]=q.split(",").map(s=>s.trim());
+  let rs=[];
+  try{const j=await get("geo","name="+encodeURIComponent(place)+"&count=10&language=en&format=json&countryCode=US",12000);rs=j.results||[]}
+  catch(err){$("dmsg").textContent=demo?"This preview can't look up towns. The live page can.":"Couldn't reach the town lookup. Try again in a minute.";return}
+  if(where){const w=where.toLowerCase(),full=STATES[w]||w;const f=rs.filter(r=>(r.admin1||"").toLowerCase().startsWith(full));if(f.length)rs=f}
+  else{const near=rs.filter(r=>["Minnesota","Wisconsin","Michigan"].includes(r.admin1));if(near.length)rs=near}
+  if(!rs.length){$("dmsg").textContent="Couldn't find "+q+". Try adding the state, like Hudson, WI.";return}
+  if(rs.length===1||where){const g=rs[0];saveHome({name:label(g),lat:g.latitude,lon:g.longitude});return}
+  $("dmsg").textContent="Which "+place+"?";
+  rs.slice(0,6).forEach(g=>{const b=document.createElement("button");b.type="button";b.className="ghost";b.textContent=label(g);b.onclick=()=>saveHome({name:label(g),lat:g.latitude,lon:g.longitude});$("picks").append(b)});
+});
+function route(){const s=location.hash==="#start";$("v-main").hidden=s;$("v-start").hidden=!s;if(s){$("town").value=home.name===DEFAULT_HOME.name?"":home.name;$("dmsg").textContent=""}scrollTo(0,0)}
+addEventListener("hashchange",route);route();
+refresh();
+// check again when he comes back to the page after a while
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&wxWhen&&Date.now()-wxWhen>18e5){wx=null;refresh()}});
+}
+</script>
+</body>
+</html>
