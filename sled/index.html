@@ -68,8 +68,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   <div class="controls days"><span>Ride day:</span><div class="seg" id="segDay" role="group" aria-label="Ride day"></div></div>
   <section class="hero" aria-live="polite">
     <p class="kicker" id="kick">Nearest good riding</p>
-    <div class="big" id="big">…</div>
-    <p class="unit" id="unit">checking the snow</p>
+    <div class="big" id="big">&nbsp;</div>
+    <p class="unit" id="unit">Checking the snow…</p>
     <p class="place" id="place">&nbsp;</p>
     <div class="facts" id="facts"></div>
     <div class="acts" id="acts"></div>
@@ -111,7 +111,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <script>
 {
 // ---------- things you might want to change ----------
-const VERSION="2 (Dec 29)";
+const VERSION="3 (Dec 29)";
 const DEFAULT_HOME={name:"the Twin Cities",lat:44.98,lon:-93.27};
 const DEFAULT_BASE_IN=8;      // snow on the ground that counts as "enough"
 const SOFT_F=34;              // a high at or above this: soft afternoons
@@ -209,8 +209,11 @@ let day=0; // 0 = today, 1..6 = days ahead
 function baseOn(w,k){
   if(!w||w.base==null)return null;
   if(!k)return w.base;
-  if(w.depthAt&&w.depthAt[k]!=null)return w.depthAt[k];
-  // no model depth that far out: today's base, plus settled new snow, minus a rough melt
+  // The forecast model and today's snow analysis don't always agree on how much is there now,
+  // so take today's base and add the forecast's change from today to that day.
+  const d0=w.depthAt&&w.depthAt[0],dk=w.depthAt&&w.depthAt[k];
+  if(d0!=null&&dk!=null&&d0>=1)return Math.max(0,w.base+dk-d0);
+  // otherwise: today's base, plus settled new snow, minus a rough melt
   let b=w.base;for(let i=1;i<=k;i++)b=Math.max(0,b+(w.snowF[i]||0)*.7-Math.max(0,(w.highs[i]||0)-34)*.3);return b;
 }
 function judge(w){
